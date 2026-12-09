@@ -32,5 +32,24 @@ for (const name of readdirSync(outDir)) {
   rmSync(join(outDir, name), { recursive: true, force: true });
 }
 
+// Validate the line before writing it out. The entry must be a single
+// non-blank line of 1–140 characters; anything else is a bug in the
+// entry, not something to silently write to the grader.
+function validateLine(line: string): void {
+  if (line.length < 1 || line.length > 140) {
+    throw new Error(
+      `entry line must be 1-140 characters, got ${line.length}`,
+    );
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry line must be a single line (no newline inside)");
+  }
+  if (line.trim().length === 0) {
+    throw new Error("entry line must not be only whitespace");
+  }
+}
+
+validateLine(LINE);
+
 // Write the line as UTF-8, with a trailing newline so it is one clean line.
 writeFileSync(join(outDir, "entry.txt"), LINE + "\n", "utf8");
